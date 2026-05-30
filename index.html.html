@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EagerTing | 이거팅</title>
+<style>
+:root {
+  --primary: #FFF44F;
+  --primary-dark: #D4C800;
+  --primary-light: rgba(255,244,79,0.13);
+  --primary-glow: rgba(255,244,79,0.25);
+  --bg: #0D0D18;
+  --bg2: #14141F;
+  --bg3: #1C1C2A;
+  --bg4: #222233;
+  --text: #F0F0F8;
+  --text-muted: #70708A;
+  --border: rgba(255,244,79,0.18);
+  --ice: #64C8FF;
+  --ice-light: rgba(100,200,255,0.12);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { height:100%; overflow-x:hidden; }
+body {
+  font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',BlinkMacSystemFont,sans-serif;
+  color:var(--text);
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  min-height:100vh;
+  background:#07070F;
+}
+/* desktop: decorative background behind phone */
+@media(min-width:500px){
+  body {
+    background:
+      radial-gradient(ellipse 60% 50% at 30% 20%, rgba(255,244,79,.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 70% 80%, rgba(100,150,255,.05) 0%, transparent 60%),
+      #07070F;
+    padding:32px 0 60px;
+  }
+}
+.app {
+  width:100%; max-width:430px; min-height:100vh;
+  background:var(--bg); position:relative; overflow-x:hidden;
+}
+/* desktop: phone frame */
+@media(min-width:500px){
+  .app {
+    width:390px; height:844px; min-height:unset;
+    border-radius:50px; flex-shrink:0;
+    overflow-y:auto; overflow-x:hidden;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch;
+    box-shadow:
+      0 0 0 10px #18182A,
+      0 0 0 11px rgba(255,255,255,.07),
+      0 50px 120px rgba(0,0,0,.85);
+  }
+  .app::-webkit-scrollbar{ display:none; }
+}
+
+/* ── HEADER ── */
+.hdr {
+  position:fixed; top:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:430px; z-index:200;
+  background:rgba(13,13,24,0.92);
+  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  padding:13px 18px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid rgba(255,244,79,0.12);
+}
+@media(min-width:500px){
+  .hdr {
+    position:sticky; top:0;
+    left:auto; transform:none; max-width:unset;
+  }
+}
+.hdr-logo { font-size:19px; font-weight:900; color:var(--primary); letter-spacing:-1px; }
+.hdr-wallet {
+  background:var(--primary-light); border:1px solid var(--border);
+  color:var(--primary); padding:7px 13px; border-radius:20px;
+  font-size:12px; font-weight:700; cursor:pointer;
+  display:flex; align-items:center; gap:5px; transition:.2s;
+}
+.hdr-wallet:active { background:rgba(255,244,79,0.22); }
+.w-badge {
+  background:var(--primary); color:#000;
+  border-radius:10px; font-size:10px; font-weight:900;
+  padding:1px 6px; min-width:18px; text-align:center;
+}
+
+/* ── PAGES ── */
+.page { display:none; min-height:100vh; padding-top:62px; }
+@media(min-width:500px){ .page{ min-height:782px; padding-top:0; } }
+.page.active { display:block; animation:fadeUp .3s ease; }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(14px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── SHARED COMPONENTS ── */
+.btn-y {
+  width:100%; padding:17px; background:var(--primary);
+  color:#000; border:none; border-radius:16px;
+  font-size:16px; font-weight:800; cursor:pointer; transition:.18s;
+  letter-spacing:-.3px;
+}
+.btn-y:active { transform:scale(.97); background:var(--primary-dark); }
+.btn-y:disabled { background:var(--bg3); color:var(--text-muted); transform:none; cursor:not-allowed; }
+.btn-ghost {
+  width:100%; padding:14px; background:transparent;
+  color:var(--text-muted); border:1px solid rgba(255,255,255,.09);
+  border-radius:16px; font-size:14px; font-weight:600; cursor:pointer; transition:.18s;
+}
+.btn-ghost:active { border-color:var(--border); color:var(--primary); }
+.back-btn {
+  background:none; border:none; color:var(--text-muted);
+  font-size:14px; cursor:pointer; display:flex; align-items:center;
+  gap:4px; margin-bottom:20px; padding:4px 0;
+}
+.back-btn:active { color:var(--primary); }
+.sec-title { font-size:22px; font-weight:800; letter-spacing:-.5px; }
+.sec-sub { font-size:14px; color:var(--text-muted); margin-top:6px; }
+.tag-pill {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:4px 11px; border-radius:20px; font-size:11px; font-weight:700;
+}
+.divider { height:1px; background:rgba(255,255,255,.05); margin:0; }
+
+/* ── HOME ── */
+#page-home .inner {
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; min-height:calc(100vh - 62px);
+  padding:24px 24px 48px;
+}
+@media(min-width:500px){ #page-home .inner{ min-height:782px; } }
+.store-badge {
+  background:var(--primary-light); border:1px solid var(--border);
+  color:var(--primary); padding:6px 14px; border-radius:20px;
+  font-size:12px; font-weight:700; margin-bottom:28px;
+}
+.home-icon { font-size:78px; animation:float 3s ease-in-out infinite; display:block; margin-bottom:14px; text-align:center; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.home-title { font-size:40px; font-weight:900; color:var(--primary); letter-spacing:-2px; text-align:center; }
+.home-eng { font-size:13px; color:var(--text-muted); text-align:center; margin-top:4px; margin-bottom:32px; }
+.home-box {
+  background:var(--bg3); border:1px solid rgba(255,255,255,.05);
+  border-radius:16px; padding:16px 18px;
+  font-size:14px; color:var(--text); line-height:1.7;
+  text-align:center; margin-bottom:36px; width:100%;
+}
+.home-btns { width:100%; display:flex; flex-direction:column; gap:10px; }
+
+/* ── PARTY SELECTION ── */
+#page-party .inner { padding:24px 20px 48px; }
+.party-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:28px 0; }
+.p-card {
+  background:var(--bg3); border:2px solid rgba(255,255,255,.06);
+  border-radius:20px; padding:22px 14px; text-align:center;
+  cursor:pointer; transition:.2s;
+}
+.p-card:active, .p-card.sel {
+  border-color:var(--primary); background:var(--primary-light);
+}
+.p-card.sel .p-icon { transform:scale(1.1); }
+.p-icon { font-size:36px; display:block; margin-bottom:8px; transition:.2s; }
+.p-name { font-size:15px; font-weight:700; }
+.p-desc { font-size:11px; color:var(--text-muted); margin-top:3px; }
+.p-card.full { grid-column:1/-1; }
+
+/* ── GAME ── */
+#page-game .inner {
+  padding:16px 18px 32px;
+  min-height:calc(100vh - 62px);
+  display:flex; flex-direction:column;
+}
+@media(min-width:500px){ #page-game .inner{ min-height:782px; } }
+.g-toprow {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:14px;
+}
+.g-back-btn {
+  background:var(--bg3); border:none; color:var(--text-muted);
+  width:36px; height:36px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:16px; transition:.2s;
+}
+.g-back-btn:active { color:var(--primary); background:var(--primary-light); }
+.g-back-btn.dim { opacity:.25; pointer-events:none; }
+.g-progress-txt { font-size:13px; color:var(--text-muted); font-weight:600; }
+.g-score-txt { font-size:14px; font-weight:800; color:var(--primary); }
+/* progress bar */
+.prog-outer { height:5px; background:var(--bg3); border-radius:99px; margin-bottom:14px; overflow:hidden; }
+.prog-inner {
+  height:100%; border-radius:99px;
+  background:linear-gradient(90deg,var(--primary-dark),var(--primary));
+  transition:width .4s cubic-bezier(.4,0,.2,1);
+}
+/* score gauge */
+.gauge-row { display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+.gauge-lbl { font-size:11px; color:var(--text-muted); white-space:nowrap; }
+.gauge-outer { flex:1; height:8px; background:var(--bg3); border-radius:99px; overflow:hidden; }
+.gauge-fill {
+  height:100%;
+  background:linear-gradient(90deg,var(--primary-dark),var(--primary));
+  border-radius:99px; transition:width .5s cubic-bezier(.4,0,.2,1);
+  position:relative;
+}
+.gauge-fill::after {
+  content:''; position:absolute; right:0; top:0; bottom:0;
+  width:5px; background:white; border-radius:99px;
+  box-shadow:0 0 5px rgba(255,255,255,.6);
+}
+.gauge-pct { font-size:13px; font-weight:800; color:var(--primary); white-space:nowrap; }
+/* question type badge */
+.q-type-badge {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:4px 11px; border-radius:20px;
+  font-size:11px; font-weight:700; margin-bottom:16px;
+  background:var(--bg3); border:1px solid rgba(255,255,255,.07);
+  color:var(--text-muted);
+}
+.q-type-badge.ice { background:var(--ice-light); border-color:rgba(100,200,255,.25); color:var(--ice); }
+/* game card */
+.g-card {
+  width:100%; background:var(--bg3);
+  border:1px solid rgba(255,255,255,.07); border-radius:24px;
+  padding:26px 18px 22px; position:relative; overflow:hidden;
+  animation:fadeUp .3s ease;
+}
+.g-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,var(--primary),transparent);
+}
+.q-num { font-size:11px; font-weight:700; color:var(--primary); letter-spacing:1px; margin-bottom:8px; }
+.q-text { font-size:20px; font-weight:800; line-height:1.4; margin-bottom:24px; letter-spacing:-.4px; }
+.choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.c-btn {
+  padding:17px 10px; background:var(--bg4);
+  border:2px solid rgba(255,255,255,.06); border-radius:16px;
+  color:var(--text); font-size:13px; font-weight:700;
+  cursor:pointer; transition:.18s; text-align:center; line-height:1.4;
+}
+.c-btn:active { transform:scale(.97); }
+.c-btn.sel-a { background:rgba(255,244,79,.15); border-color:var(--primary); color:var(--primary); }
+.c-btn.sel-b { background:var(--ice-light); border-color:var(--ice); color:var(--ice); }
+/* nav */
+.g-nav { display:flex; gap:10px; margin-top:18px; }
+.nav-prev {
+  width:50px; background:var(--bg3);
+  border:1px solid rgba(255,255,255,.08); border-radius:14px;
+  color:var(--text-muted); font-size:18px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; transition:.2s;
+}
+.nav-prev:active { color:var(--primary); border-color:var(--border); }
+.nav-next {
+  flex:1; padding:15px; background:var(--primary);
+  color:#000; border:none; border-radius:14px;
+  font-size:15px; font-weight:800; cursor:pointer; transition:.18s;
+}
+.nav-next:active { transform:scale(.97); }
+.nav-next:disabled { background:var(--bg3); color:var(--text-muted); transform:none; cursor:not-allowed; }
+
+/* ── RESULTS ── */
+#page-results .inner { padding:22px 18px 48px; }
+/* MBTI card */
+.mbti-card {
+  background:linear-gradient(135deg,var(--primary-light),rgba(100,200,255,.07));
+  border:1px solid var(--border); border-radius:24px;
+  padding:26px 18px; text-align:center; margin-bottom:18px;
+}
+.mbti-emoji { font-size:56px; display:block; margin-bottom:10px; animation:pop .5s ease; }
+@keyframes pop { 0%{transform:scale(.4);opacity:0} 70%{transform:scale(1.15)} 100%{transform:scale(1);opacity:1} }
+.mbti-type { font-size:12px; font-weight:700; color:var(--primary); letter-spacing:2px; text-transform:uppercase; }
+.mbti-name { font-size:22px; font-weight:900; margin:6px 0 8px; }
+.mbti-desc { font-size:14px; color:var(--text-muted); line-height:1.65; }
+.share-btn {
+  display:inline-flex; align-items:center; gap:6px;
+  background:transparent; border:1px solid var(--border); color:var(--primary);
+  padding:8px 16px; border-radius:20px; font-size:12px; font-weight:700;
+  cursor:pointer; margin-top:14px; transition:.18s;
+}
+.share-btn:active { background:var(--primary-light); }
+/* answers card */
+.ans-card {
+  background:var(--bg3); border:1px solid rgba(255,255,255,.05);
+  border-radius:20px; padding:18px; margin-bottom:18px;
+}
+.ans-label { font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:.5px; text-transform:uppercase; margin-bottom:12px; }
+.ans-item { display:flex; align-items:flex-start; gap:9px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.05); }
+.ans-item:last-child { border-bottom:none; }
+.ans-num {
+  width:20px; height:20px; border-radius:50%; flex-shrink:0;
+  background:var(--primary-light); display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:800; color:var(--primary); margin-top:1px;
+}
+.ans-txt { font-size:14px; line-height:1.45; }
+/* menu rec */
+.rec-card {
+  background:linear-gradient(135deg,rgba(255,244,79,.08),rgba(255,244,79,.02));
+  border:1px solid var(--border); border-radius:20px;
+  padding:18px; margin-bottom:18px;
+}
+.rec-lbl { font-size:11px; font-weight:700; color:var(--primary); letter-spacing:1px; text-transform:uppercase; margin-bottom:10px; }
+.rec-set-name { font-size:20px; font-weight:900; margin-bottom:5px; }
+.rec-items { font-size:14px; color:var(--text-muted); line-height:1.75; margin-bottom:10px; }
+.rec-price { font-size:20px; font-weight:900; color:var(--primary); }
+.rec-upgrade {
+  font-size:12px; color:var(--text-muted); margin-top:8px;
+  background:rgba(255,255,255,.04); border-radius:10px; padding:8px 12px;
+}
+.res-btns { display:flex; flex-direction:column; gap:10px; }
+
+/* ── ROULETTE ── */
+#page-roulette .inner { padding:22px 18px 48px; text-align:center; }
+.rou-title { font-size:24px; font-weight:900; margin-bottom:6px; }
+.rou-sub { font-size:14px; color:var(--text-muted); margin-bottom:30px; }
+.rou-wrap { position:relative; width:300px; height:300px; margin:0 auto 24px; }
+.rou-ptr {
+  position:absolute; top:-14px; left:50%; transform:translateX(-50%);
+  font-size:26px; z-index:10; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));
+}
+#rouCanvas { border-radius:50%; box-shadow:0 0 48px rgba(255,244,79,.18); }
+.spin-btn {
+  padding:17px 48px; background:var(--primary); color:#000;
+  border:none; border-radius:50px; font-size:17px; font-weight:900;
+  cursor:pointer; transition:.18s;
+}
+.spin-btn:hover:not(:disabled) { transform:scale(1.03); }
+.spin-btn:disabled { background:var(--bg3); color:var(--text-muted); cursor:not-allowed; transform:none; }
+/* coupon reveal */
+.cpn-result {
+  display:none; background:linear-gradient(135deg,var(--primary-light),rgba(255,244,79,.03));
+  border:2px solid var(--primary); border-radius:24px;
+  padding:26px 18px; margin:20px 0; animation:fadeUp .4s ease;
+}
+.cpn-result.show { display:block; }
+.cpn-emoji { font-size:46px; margin-bottom:10px; }
+.cpn-name { font-size:20px; font-weight:900; margin-bottom:5px; }
+.cpn-desc { font-size:13px; color:var(--text-muted); margin-bottom:18px; }
+.barcode-box { background:#fff; border-radius:12px; padding:14px; }
+.barcode-lines { display:flex; align-items:stretch; gap:1px; height:48px; justify-content:center; margin-bottom:7px; }
+.b-line { background:#000; border-radius:1px; flex-shrink:0; }
+.barcode-num { font-size:11px; color:#333; font-family:'Courier New',monospace; letter-spacing:2px; }
+.cpn-exp { font-size:12px; color:var(--text-muted); margin-top:10px; }
+.post-btns { display:flex; gap:10px; margin-top:18px; }
+.post-btns .btn-ghost { flex:1; }
+.post-btns .btn-y { flex:1; }
+
+/* ── MENU ── */
+#page-menu .inner { padding:0 0 48px; }
+.menu-hero {
+  padding:24px 18px 18px;
+  background:linear-gradient(135deg,var(--bg2),var(--bg3));
+  border-bottom:1px solid rgba(255,255,255,.05); margin-bottom:10px;
+}
+.menu-best-badge {
+  display:inline-flex; align-items:center; gap:4px;
+  background:var(--primary); color:#000;
+  padding:4px 11px; border-radius:20px; font-size:11px; font-weight:800; margin-bottom:10px;
+}
+.menu-hero-title { font-size:26px; font-weight:900; letter-spacing:-1px; margin-bottom:3px; }
+.menu-hero-sub { font-size:13px; color:var(--text-muted); }
+/* tabs */
+.m-tabs {
+  display:flex; padding:0 18px; gap:6px;
+  overflow-x:auto; padding-bottom:12px; margin-bottom:6px;
+  scrollbar-width:none; -ms-overflow-style:none;
+}
+.m-tabs::-webkit-scrollbar { display:none; }
+.m-tab {
+  flex-shrink:0; padding:7px 16px; border-radius:20px;
+  font-size:13px; font-weight:600; cursor:pointer;
+  border:1px solid rgba(255,255,255,.08); color:var(--text-muted);
+  background:transparent; transition:.18s; white-space:nowrap;
+}
+.m-tab.active { background:var(--primary); border-color:var(--primary); color:#000; }
+/* section label */
+.sec-lbl {
+  font-size:12px; font-weight:800; color:var(--text-muted);
+  letter-spacing:.5px; text-transform:uppercase; margin-bottom:12px;
+  display:flex; align-items:center; gap:8px;
+}
+.sec-lbl::after { content:''; flex:1; height:1px; background:rgba(255,255,255,.06); }
+/* set scroll */
+.set-scroll { display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; }
+.set-scroll::-webkit-scrollbar { display:none; }
+.set-card {
+  flex-shrink:0; width:210px; background:var(--bg3);
+  border:1px solid rgba(255,255,255,.07); border-radius:20px;
+  padding:17px; position:relative; overflow:hidden;
+}
+.set-card.rec { border-color:var(--primary); }
+.set-card.rec::after {
+  content:'추천'; position:absolute; top:11px; right:11px;
+  background:var(--primary); color:#000;
+  font-size:10px; font-weight:800; padding:3px 8px; border-radius:8px;
+}
+.set-name { font-size:16px; font-weight:800; margin-bottom:4px; }
+.set-for { font-size:11px; color:var(--text-muted); margin-bottom:11px; }
+.set-items { font-size:13px; line-height:1.75; margin-bottom:11px; }
+.set-price { font-size:18px; font-weight:900; color:var(--primary); }
+.set-note { font-size:11px; color:var(--text-muted); margin-top:4px; }
+/* menu items */
+.m-section { padding:0 18px; margin-bottom:18px; }
+.m-item {
+  display:flex; align-items:flex-start; gap:12px;
+  padding:13px 0; border-bottom:1px solid rgba(255,255,255,.05);
+}
+.m-item:last-child { border-bottom:none; }
+.m-item-ico {
+  font-size:26px; flex-shrink:0; width:44px; height:44px;
+  background:var(--bg3); border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+}
+.m-item-info { flex:1; }
+.m-item-name { font-size:15px; font-weight:700; margin-bottom:2px; }
+.m-item-desc { font-size:12px; color:var(--text-muted); line-height:1.4; }
+.m-badges { display:flex; gap:4px; margin-top:5px; flex-wrap:wrap; }
+.badge {
+  padding:2px 7px; border-radius:6px; font-size:10px; font-weight:700;
+}
+.b-best { background:rgba(255,244,79,.15); color:var(--primary); }
+.b-pop  { background:rgba(255,100,100,.15); color:#FF6464; }
+.b-new  { background:rgba(100,200,100,.15); color:#64C864; }
+.m-item-price { font-size:15px; font-weight:800; flex-shrink:0; padding-top:2px; }
+.menu-footer { padding:0 18px; }
+
+/* ── WALLET ── */
+#page-wallet .inner { padding:22px 18px 48px; }
+.w-empty { text-align:center; padding:60px 20px; color:var(--text-muted); }
+.w-empty-ico { font-size:48px; margin-bottom:12px; }
+.w-cpn-card {
+  background:linear-gradient(135deg,var(--primary-light),rgba(255,244,79,.02));
+  border:1px solid var(--border); border-radius:20px;
+  padding:18px; margin-bottom:12px; position:relative; overflow:hidden;
+}
+.w-cpn-card::before {
+  content:''; position:absolute; left:0; top:0; bottom:0;
+  width:4px; background:var(--primary);
+}
+.w-cpn-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.w-cpn-name { font-size:16px; font-weight:800; }
+.w-cpn-badge { background:var(--primary); color:#000; padding:3px 10px; border-radius:9px; font-size:11px; font-weight:800; }
+.w-cpn-desc { font-size:13px; color:var(--text-muted); margin-bottom:12px; }
+.w-barcode { background:#fff; border-radius:10px; padding:12px; text-align:center; }
+.w-cpn-exp { font-size:11px; color:var(--text-muted); margin-top:8px; text-align:right; }
+
+/* ── SHARE MODAL ── */
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,.7); z-index:300;
+  align-items:flex-end; justify-content:center;
+}
+.modal-overlay.open { display:flex; animation:fadeIn .2s; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.modal-sheet {
+  width:100%; max-width:430px; background:var(--bg2);
+  border-radius:24px 24px 0 0; padding:26px 22px 40px;
+  border:1px solid rgba(255,255,255,.07); animation:slideUp .3s ease;
+}
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.modal-handle { width:36px; height:4px; background:rgba(255,255,255,.12); border-radius:2px; margin:0 auto 20px; }
+.modal-title { font-size:18px; font-weight:800; margin-bottom:5px; }
+.modal-desc { font-size:14px; color:var(--text-muted); margin-bottom:18px; }
+.mbti-share-preview {
+  background:linear-gradient(135deg,var(--bg3),var(--bg4));
+  border:1px solid var(--border); border-radius:20px;
+  padding:22px; text-align:center; margin-bottom:20px;
+}
+.share-opts { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:18px; }
+.s-opt { display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; }
+.s-opt-ico {
+  width:48px; height:48px; border-radius:16px;
+  display:flex; align-items:center; justify-content:center; font-size:22px;
+}
+.s-opt-lbl { font-size:11px; color:var(--text-muted); }
+
+/* ── TOAST ── */
+.toast {
+  position:fixed; bottom:28px; left:50%; transform:translateX(-50%);
+  background:rgba(28,28,42,.96); border:1px solid var(--border);
+  color:var(--text); padding:11px 20px; border-radius:12px;
+  font-size:14px; font-weight:600; z-index:400;
+  display:none; white-space:nowrap; backdrop-filter:blur(10px);
+}
+.toast.show { display:block; animation:toastIn .3s ease; }
+@keyframes toastIn {
+  from { transform:translateX(-50%) translateY(16px); opacity:0; }
+  to   { transform:translateX(-50%) translateY(0); opacity:1; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-logo">⚡ EagerTing</div>
+  <button class="hdr-wallet" onclick="goWallet()">
+    🎫 쿠폰 <span class="w-badge" id="wBadge">0</span>
+  </button>
+</div>
+
+<!-- ════ HOME ════ -->
+<div class="page active" id="page-home">
+  <div class="inner">
+    <div class="store-badge">📍 마메 (MAME) — 이탈리안 레스토랑</div>
+    <span class="home-icon">✨</span>
+    <div class="home-title">EagerTing</div>
+    <div class="home-eng">이거팅 · 웨이팅이 설레는 시간으로</div>
+    <div class="home-box">
+      기다리는 시간을 즐기는 시간으로 💛<br>
+      밸런스 게임으로 취향을 발견하고<br>
+      나만의 추천 메뉴와 쿠폰을 받아보세요!
+    </div>
+    <div class="home-btns">
+      <button class="btn-y" onclick="showPage('party')">⚡ 웨이팅 즐기기 시작</button>
+      <button class="btn-ghost" onclick="showPage('menu')">🍽️ 건너뛰고 메뉴 보기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ PARTY SELECTION ════ -->
+<div class="page" id="page-party">
+  <div class="inner" style="padding:24px 20px 48px;">
+    <button class="back-btn" onclick="showPage('home')">← 뒤로</button>
+    <div class="sec-title">오늘 저녁 함께하시는 분은?</div>
+    <div class="sec-sub">함께하는 분들에 맞게 맞춤 질문을 준비할게요</div>
+    <div class="party-grid">
+      <div class="p-card" onclick="selectParty('couple',this)">
+        <span class="p-icon">💕</span>
+        <div class="p-name">커플</div>
+        <div class="p-desc">로맨틱한 저녁</div>
+      </div>
+      <div class="p-card" onclick="selectParty('friends',this)">
+        <span class="p-icon">👥</span>
+        <div class="p-name">친구</div>
+        <div class="p-desc">신나는 만남</div>
+      </div>
+      <div class="p-card full" onclick="selectParty('work',this)">
+        <span class="p-icon">🥂</span>
+        <div class="p-name">회식</div>
+        <div class="p-desc">즐거운 팀 저녁</div>
+      </div>
+    </div>
+    <button class="btn-y" id="startBtn" onclick="startGame()" disabled style="opacity:.35;">
+      🎮 밸런스 게임 시작!
+    </button>
+    <button class="btn-ghost" onclick="showPage('menu')" style="margin-top:10px;">
+      🍽️ 건너뛰고 메뉴 보기
+    </button>
+  </div>
+</div>
+
+<!-- ════ GAME ════ -->
+<div class="page" id="page-game">
+  <div class="inner">
+    <div class="g-toprow">
+      <button class="g-back-btn dim" id="gBackBtn" onclick="prevQ()">←</button>
+      <span class="g-progress-txt" id="gProgTxt">1 / 7</span>
+      <span class="g-score-txt" id="gScoreTxt">0점</span>
+    </div>
+    <div class="prog-outer"><div class="prog-inner" id="progBar" style="width:0%"></div></div>
+    <div class="gauge-row">
+      <span class="gauge-lbl">취향 분석</span>
+      <div class="gauge-outer"><div class="gauge-fill" id="gaugeFill" style="width:0%"></div></div>
+      <span class="gauge-pct" id="gaugePct">0%</span>
+    </div>
+    <div class="q-type-badge" id="qTypeBadge">🍽️ 메뉴 취향</div>
+    <div class="g-card" id="gCard">
+      <div class="q-num" id="qNum">QUESTION 01</div>
+      <div class="q-text" id="qText">질문 로딩 중...</div>
+      <div class="choices">
+        <button class="c-btn" id="choiceA" onclick="pickChoice('A')">A</button>
+        <button class="c-btn" id="choiceB" onclick="pickChoice('B')">B</button>
+      </div>
+    </div>
+    <div class="g-nav">
+      <button class="nav-prev" onclick="prevQ()">←</button>
+      <button class="nav-next" id="nextBtn" onclick="nextQ()" disabled>다음 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ RESULTS ════ -->
+<div class="page" id="page-results">
+  <div class="inner">
+    <div class="mbti-card">
+      <span class="mbti-emoji" id="mbtiEmoji">🧁</span>
+      <div class="mbti-type" id="mbtiType">CREAM TYPE</div>
+      <div class="mbti-name" id="mbtiName">크리미 러버</div>
+      <div class="mbti-desc" id="mbtiDesc">부드럽고 풍부한 맛을 즐기는 당신!</div>
+      <button class="share-btn" onclick="openShare()">📤 SNS에 입맛 MBTI 공유</button>
+    </div>
+    <div class="ans-card">
+      <div class="ans-label">선택된 답안</div>
+      <div id="ansList"></div>
+    </div>
+    <div class="rec-card">
+      <div class="rec-lbl">🎯 맞춤 추천 세트</div>
+      <div class="rec-set-name" id="recName">Set B</div>
+      <div class="rec-items" id="recItems">샐러드 1 + 크림 파스타 2 + 음료 2</div>
+      <div class="rec-price" id="recPrice">₩52,000</div>
+      <div class="rec-upgrade" id="recUpgrade">💡 글라스 와인으로 변경 시 +5,000원/잔</div>
+    </div>
+    <div class="res-btns">
+      <button class="btn-y" onclick="showPage('roulette')">🎰 보상 룰렛 돌리기</button>
+      <button class="btn-ghost" onclick="showPage('menu')">🍽️ 전체 메뉴 보기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ROULETTE ════ -->
+<div class="page" id="page-roulette">
+  <div class="inner">
+    <div class="rou-title">🎰 보상 룰렛</div>
+    <div class="rou-sub">한 번의 기회! 행운을 빌어요 ✨</div>
+    <div class="rou-wrap">
+      <div class="rou-ptr">▼</div>
+      <canvas id="rouCanvas" width="300" height="300"></canvas>
+    </div>
+    <button class="spin-btn" id="spinBtn" onclick="doSpin()">✨ 룰렛 돌리기</button>
+    <div class="cpn-result" id="cpnResult">
+      <div class="cpn-emoji" id="cpnEmoji">🥤</div>
+      <div class="cpn-name" id="cpnName">음료 무료</div>
+      <div class="cpn-desc" id="cpnDesc">사장님께 이 화면을 보여주세요!</div>
+      <div class="barcode-box">
+        <div class="barcode-lines" id="bcLines"></div>
+        <div class="barcode-num" id="bcNum">8809000000000</div>
+      </div>
+      <div class="cpn-exp" id="cpnExp">유효기간: 오늘 영업 종료까지</div>
+    </div>
+    <div class="post-btns" id="postBtns" style="display:none;">
+      <button class="btn-ghost" onclick="goWallet()">🎫 쿠폰 보관함</button>
+      <button class="btn-y" onclick="showPage('home')">🏠 홈으로</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MENU ════ -->
+<div class="page" id="page-menu">
+  <div class="inner">
+    <div class="menu-hero">
+      <button class="back-btn" onclick="showPage('home')" style="margin-bottom:10px;">← 뒤로</button>
+      <div class="menu-best-badge">⭐ 오늘의 메뉴</div>
+      <div class="menu-hero-title">마메 (MAME)</div>
+      <div class="menu-hero-sub">정통 이탈리안 · 파스타 &amp; 와인</div>
+    </div>
+
+    <div style="padding:14px 18px 0;">
+      <div class="m-tabs" id="mTabs">
+        <button class="m-tab active" onclick="filterMenu('all',this)">전체</button>
+        <button class="m-tab" onclick="filterMenu('set',this)">세트 메뉴</button>
+        <button class="m-tab" onclick="filterMenu('starter',this)">전채</button>
+        <button class="m-tab" onclick="filterMenu('pasta',this)">파스타</button>
+        <button class="m-tab" onclick="filterMenu('main',this)">메인</button>
+        <button class="m-tab" onclick="filterMenu('drink',this)">음료</button>
+      </div>
+    </div>
+
+    <!-- SET MENU -->
+    <div class="m-section" id="ms-set">
+      <div class="sec-lbl">🏆 Best 세트 메뉴</div>
+      <div class="set-scroll">
+        <div class="set-card rec">
+          <div class="set-name">Set A</div>
+          <div class="set-for">2인 기준</div>
+          <div class="set-items">🥗 샐러드 × 1<br>🍝 토마토 파스타 × 2<br>🥤 음료 × 2</div>
+          <div class="set-price">₩48,000</div>
+          <div class="set-note">글라스 와인 변경 +5,000/잔</div>
+        </div>
+        <div class="set-card rec">
+          <div class="set-name">Set B</div>
+          <div class="set-for">2인 기준</div>
+          <div class="set-items">🥗 샐러드 × 1<br>🍝 크림 파스타 × 2<br>🥤 음료 × 2</div>
+          <div class="set-price">₩52,000</div>
+          <div class="set-note">글라스 와인 변경 +5,000/잔</div>
+        </div>
+        <div class="set-card">
+          <div class="set-name">Set C</div>
+          <div class="set-for">2인 프리미엄</div>
+          <div class="set-items">🥙 브루스케타 × 1<br>🌿 트러플 파스타 × 2<br>🍷 와인 1병</div>
+          <div class="set-price">₩78,000</div>
+        </div>
+        <div class="set-card">
+          <div class="set-name">Set D</div>
+          <div class="set-for">4인 기준</div>
+          <div class="set-items">🥗 샐러드 × 2<br>🍝 파스타 × 4<br>🍷 와인 1병 + 🥤 음료 × 2</div>
+          <div class="set-price">₩120,000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STARTERS -->
+    <div class="m-section" id="ms-starter">
+      <div class="sec-lbl">🥗 전채</div>
+      <div class="m-item">
+        <div class="m-item-ico">🥗</div>
+        <div class="m-item-info">
+          <div class="m-item-name">마메 시그니처 샐러드</div>
+          <div class="m-item-desc">루꼴라, 리코타 치즈, 발사믹 글레이즈</div>
+          <div class="m-badges"><span class="badge b-best">BEST</span><span class="badge b-pop">인기</span></div>
+        </div>
+        <div class="m-item-price">₩12,000</div>
+      </div>
+      <div class="m-item">
+        <div class="m-item-ico">🥙</div>
+        <div class="m-item-info">
+          <div class="m-item-name">브루스케타</div>
+          <div class="m-item-desc">신선한 토마토, 바질, 엑스트라버진 올리브오일</div>
+        </div>
+        <div class="m-item-price">₩9,000</div>
+      </div>
+      <div class="m-item">
+        <div class="m-item-ico">🍲</div>
+        <div class="m-item-info">
+          <div class="m-item-name">버섯 크림 수프</div>
+          <div class="m-item-desc">계절 버섯, 생크림, 트러플 오일 가니시</div>
+        </div>
+        <div class="m-item-price">₩8,000</div>
+      </div>
+    </div>
+
+    <!-- PASTA -->
+    <div class="m-section" id="ms-pasta">
+      <div class="sec-lbl">🍝 파스타</div>
+      <div class="m-item">
+        <div class="m-item-ico">🍝</div>
+        <div class="m-item-info">
+          <div class="m-item-name">크림 파스타</div>
+          <div class="m-item-desc">베이컨, 생크림, 파마산 치즈, 블랙페퍼</div>
+          <div class="m-badges"><span class="badge b-best">BEST</span></div>
+        </div>
+        <div class="m-item-price">₩19,000</div>
+      </div>
+      <div class="m-item">
+        <div class="m-item-ico">🍅</div>
+        <div class="m-item-info">
+          <div class="m-item-name">토마토 파스타</div>
+          <div class="m-item-desc">산 마르자노 토마토, 바질, 올리브오일</div>
+          <div class="m-badges"><span class="badge b-pop">인기</span></div>
+        </div>
+        <div class="m-item-price">₩18,000</div>
+      </div>
+      <div class="m-item">
+        <div class="m-item-ico">🌿</div>
+        <div class="m-item-info">
+          <div class="m-item-name">트러플 크림 파스타</div>
+          <div class="m-item-desc">블랙 트러플, 생크림, 파마산</div>
+          <div class="m-badges"><span class="badge b-new">PREMIUM</span></div>
+        </div>
+        <div class="m-item-price">₩24,000</div>
+      </div>
+      <div class="m-item">
+        <div class="m-item-ico">🦪</div>
+        <div class="m-item-info">
+          <div class="m-item-name">봉골레 파스타</div>
+          <div class="m-item-desc">바지락, 화이트 와인, 마늘, 파슬리</div>
+        </div>
+        <div class="m-item-price">₩20,000</div>
+      </div>
+      <div class="m-item">
+        <div class="m-item-ico">🌶️</div>
+        <div class="m-item-info">
+          <div class="m-item-name">아라비아타</div>
+          <div class="m-item-desc">매콤 토마토 소스, 페페론치노</div>
+        </div>
+        <div class="m-item-price">₩17,000</div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="m-section" id="ms-main">
+      <div class="sec-lbl">🥩 메인</div>
+      <div class="m-item">
+        <div class="m-item-ico">🥩</div>
+        <div class="m-item-info">
+          <div class="m-item-name">립아이 스테이크</div>
+          <div class="m-item-desc">200g, 계절 채소 & 감자 그라탱</div>
+          <div class="m-badges"><span class="badge b-new">PREMIUM</span></div>
+        </div>
+        <div class="m-item-price">₩45,000</div>
+      </div>
+      <div class="m-item">
+        <div class="m-item-ico">🍗</div>
+        <div class="m-item-info">
+          <div class="m-item-name">허브 치킨</div>
+          <div class="m-item-desc">로즈마리 허브 마리네이드, 레몬 버터 소스</div>
+          <div class="m-badges"><span class="badge b-pop">인기</span></div>
+        </div>
+        <div class="m-item-price">₩28,000</div>
+      </div>
+    </div>
+
+    <!-- DRINKS -->
+    <div class="m-section" id="ms-drink">
+      <div class="sec-lbl">🍷 음료</div>
+      <div class="m-item">
+        <div class="m-item-ico">🍷</div>
+        <div class="m-item-info">
+          <div class="m-item-name">레드 와인 (글라스)</div>
+          <div class="m-item-desc">키안티 클라시코</div>
+        </div>
+        <div class="m-item-price">₩12,000</div>
+      </div>
+      <div class="m-item">
+        <div class="m-item-ico">🥂</div>
+        <div class="m-item-info">
+          <div class="m-item-name">화이트 와인 (글라스)</div>
+          <div class="m-item-desc">피노 그리지오</div>
+        </div>
+        <div class="m-item-price">₩12,000</div>
+      </div>
+      <div class="m-item">
+        <div class="m-item-ico">🍾</div>
+        <div class="m-item-info">
+          <div class="m-item-name">와인 (1병)</div>
+          <div class="m-item-desc">레드 / 화이트 선택</div>
+        </div>
+        <div class="m-item-price">₩45,000~</div>
+      </div>
+      <div class="m-item">
+        <div class="m-item-ico">🍺</div>
+        <div class="m-item-info">
+          <div class="m-item-name">생맥주</div>
+          <div class="m-item-desc">하우스 드래프트</div>
+        </div>
+        <div class="m-item-price">₩7,000</div>
+      </div>
+      <div class="m-item">
+        <div class="m-item-ico">🧃</div>
+        <div class="m-item-info">
+          <div class="m-item-name">논알코올 음료</div>
+          <div class="m-item-desc">레몬에이드, 히비스커스 티, 스파클링</div>
+        </div>
+        <div class="m-item-price">₩5,000</div>
+      </div>
+    </div>
+
+    <div class="menu-footer">
+      <button class="btn-y" onclick="showPage('home')">🏠 홈으로</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ WALLET ════ -->
+<div class="page" id="page-wallet">
+  <div class="inner">
+    <button class="back-btn" onclick="goBack()">← 뒤로</button>
+    <div class="sec-title" style="margin-bottom:4px;">🎫 쿠폰 보관함</div>
+    <div style="font-size:14px;color:var(--text-muted);margin-bottom:24px;">
+      획득한 쿠폰을 사장님께 보여주세요
+    </div>
+    <div id="walletList"></div>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-overlay" id="shareModal" onclick="closeShare(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🎉 나의 입맛 MBTI 공유</div>
+    <div class="modal-desc">친구들에게 나의 취향을 자랑해보세요!</div>
+    <div class="mbti-share-preview">
+      <div style="font-size:38px;margin-bottom:8px;" id="sMbtiEmoji">🧁</div>
+      <div style="font-size:11px;color:var(--text-muted);letter-spacing:2px;margin-bottom:4px;" id="sMbtiType">CREAM TYPE</div>
+      <div style="font-size:20px;font-weight:900;margin-bottom:6px;" id="sMbtiName">크리미 러버</div>
+      <div style="font-size:13px;color:var(--text-muted);" id="sMbtiDesc">부드럽고 풍부한 맛을 즐기는 당신!</div>
+      <div style="margin-top:14px;font-size:11px;color:var(--text-muted);">✨ EagerTing | 마메 레스토랑</div>
+    </div>
+    <div class="share-opts">
+      <div class="s-opt" onclick="copyLink()">
+        <div class="s-opt-ico" style="background:var(--bg3);">🔗</div>
+        <div class="s-opt-lbl">링크 복사</div>
+      </div>
+      <div class="s-opt" onclick="toastShare('카카오톡')">
+        <div class="s-opt-ico" style="background:#FEE500;">💬</div>
+        <div class="s-opt-lbl">카카오톡</div>
+      </div>
+      <div class="s-opt" onclick="toastShare('인스타그램')">
+        <div class="s-opt-ico" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);">📸</div>
+        <div class="s-opt-lbl">인스타</div>
+      </div>
+      <div class="s-opt" onclick="toastShare('X(트위터)')">
+        <div class="s-opt-ico" style="background:#000;border:1px solid #333;">𝕏</div>
+        <div class="s-opt-lbl">X</div>
+      </div>
+    </div>
+    <button class="btn-ghost" onclick="closeShare()">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let party = null;
+let curQ = 0;
+const TOTAL_Q = 7;
+let answers = new Array(TOTAL_Q).fill(null);
+let score = 0;
+let coupons = [];
+let spun = false;
+let prevPage = 'home';
+let rouAngle = 0;
+let rouAnim = false;
+
+// ══════════════════════════════════════
+//  QUESTIONS
+// ══════════════════════════════════════
+const Qs = {
+  couple: [
+    { ice:false, text:'오늘 메인 요리는?',            a:'🍝 파스타로\n크리미하게',       b:'🥩 스테이크로\n근사하게',       tag:'pasta' },
+    { ice:false, text:'파스타 소스 스타일은?',         a:'🤍 부드러운\n크림 소스',         b:'❤️ 진한\n토마토 소스',         tag:'cream' },
+    { ice:true,  text:'우리 관계를 음식으로 표현하면?', a:'🍮 달달한\n티라미수',           b:'🌶️ 중독적인\n매운탕',          tag:'sweet' },
+    { ice:false, text:'오늘 음료는?',                 a:'🍷 로맨틱한\n레드 와인',         b:'🥂 상큼한\n화이트 와인',       tag:'wine'  },
+    { ice:true,  text:'오늘 저녁 분위기는?',           a:'🌙 조용히\n둘이',               b:'💬 신나게\n수다',              tag:'quiet' },
+    { ice:false, text:'전채로는?',                    a:'🥗 신선한\n샐러드',             b:'🥙 고소한\n브루스케타',         tag:'salad' },
+    { ice:true,  text:'오늘 데이트 마무리는?',         a:'☕ 분위기 좋은\n카페',           b:'🍦 달콤한\n아이스크림',        tag:'cafe'  },
+  ],
+  friends: [
+    { ice:false, text:'오늘 메인 요리는?',            a:'🍝 파스타로\n든든하게',           b:'🥩 스테이크로\n특별하게',      tag:'pasta' },
+    { ice:false, text:'파스타 소스 스타일은?',         a:'🤍 부드러운\n크림 소스',         b:'❤️ 진한\n토마토 소스',         tag:'cream' },
+    { ice:true,  text:'오늘 친구랑 할 이야기는?',      a:'💕 연애 이야기\n털어놓기',       b:'💼 직장·학교\n스트레스 공유',   tag:'love'  },
+    { ice:false, text:'오늘 술은?',                   a:'🍷 와인으로\n분위기 있게',        b:'🍺 맥주로\n시원하게',          tag:'wine'  },
+    { ice:true,  text:'이번 주 나의 컨디션은?',        a:'⚡ 넘치는\n에너지',              b:'🛁 힐링이\n필요해',            tag:'energy'},
+    { ice:false, text:'전채로는?',                    a:'🥗 신선한\n샐러드',              b:'🥙 고소한\n브루스케타',         tag:'salad' },
+    { ice:true,  text:'모임의 분위기 메이커는?',       a:'🎤 나야 나!\n내가 살릴게',       b:'😌 있는 듯\n없는 듯 조용히',   tag:'social'},
+  ],
+  work: [
+    { ice:false, text:'오늘 메인 요리는?',            a:'🍝 파스타로\n무난하게',           b:'🥩 스테이크로\n고급지게',      tag:'pasta' },
+    { ice:false, text:'파스타 소스 스타일은?',         a:'🤍 부드러운\n크림 소스',         b:'❤️ 진한\n토마토 소스',         tag:'cream' },
+    { ice:true,  text:'오늘 회식 분위기는?',           a:'🤵 격식 있게\n공식적인 자리',     b:'🥳 편하게\n친목 도모',         tag:'formal'},
+    { ice:false, text:'오늘 건배는?',                 a:'🍷 와인으로\n고급지게',           b:'🍺 맥주로\n시원하게',          tag:'wine'  },
+    { ice:true,  text:'팀장님 말씀은?',               a:'👍 항상 맞아!\n배울 게 많아',      b:'🤔 음... 글쎄요\n제 생각은 달라요', tag:'boss' },
+    { ice:false, text:'전채로는?',                    a:'🥗 신선한\n샐러드',              b:'🥙 고소한\n브루스케타',         tag:'salad' },
+    { ice:true,  text:'회식 마무리는?',               a:'🏠 칼퇴!\n집이 최고',             b:'🎵 2차는\n노래방으로',         tag:'after' },
+  ],
+};
+
+// ══════════════════════════════════════
+//  TASTE MBTI
+// ══════════════════════════════════════
+const MBTI_TYPES = [
+  { emoji:'🧁', type:'CREAM TYPE',  name:'크리미 러버',    desc:'부드럽고 풍부한 맛을 즐기는 당신!\n크림 파스타와 와인이 잘 어울려요.',     cond:t=>t.cream>=1&&t.pasta>=1 },
+  { emoji:'🍅', type:'TOMATO TYPE', name:'비비드 테이스터', desc:'진하고 개성 있는 맛을 즐기는 당신!\n토마토 파스타와 레드 와인이 찰떡이에요.',cond:t=>t.cream<1 },
+  { emoji:'🥩', type:'BOLD TYPE',   name:'파워 이터',      desc:'강렬하고 풍성한 맛을 추구하는 당신!\n스테이크와 풀바디 와인이 딱이에요.',    cond:t=>t.pasta<1 },
+  { emoji:'🥗', type:'LIGHT TYPE',  name:'라이트 푸디',    desc:'신선하고 건강한 맛을 즐기는 당신!\n샐러드와 화이트 와인 조합을 추천해요.', cond:()=>true },
+];
+
+// ══════════════════════════════════════
+//  MENU SETS (rec)
+// ══════════════════════════════════════
+const SETS = [
+  { name:'Set B', items:'🥗 시그니처 샐러드 × 1\n🍝 크림 파스타 × 2\n🥤 음료 × 2',           price:'₩52,000', upgrade:'💡 글라스 와인으로 변경 시 +5,000원/잔', cond:t=>t.cream>=1&&t.pasta>=1 },
+  { name:'Set C', items:'🥙 브루스케타 × 1\n🌿 트러플 크림 파스타 × 2\n🍷 글라스 와인 × 2', price:'₩74,000', upgrade:'💡 와인 1병 업그레이드 +21,000원',          cond:t=>t.wine>=2 },
+  { name:'Set A', items:'🥗 시그니처 샐러드 × 1\n🍝 토마토 파스타 × 2\n🥤 음료 × 2',         price:'₩48,000', upgrade:'💡 글라스 와인으로 변경 시 +5,000원/잔', cond:()=>true },
+];
+
+// ══════════════════════════════════════
+//  ROULETTE REWARDS
+// ══════════════════════════════════════
+const REWARDS = [
+  { emoji:'🥤', name:'음료 무료',        desc:'논알코올 음료 1잔 무료',    color:'#4FC3F7', prob:.30 },
+  { emoji:'🍝', name:'파스타 10% 할인',  desc:'파스타 메뉴 10% 할인',     color:'#81C784', prob:.25 },
+  { emoji:'🍷', name:'글라스 와인 증정', desc:'글라스 와인 1잔 무료',      color:'#CE93D8', prob:.15 },
+  { emoji:'🥗', name:'샐러드 무료',      desc:'시그니처 샐러드 1개 무료',  color:'#FFD54F', prob:.15 },
+  { emoji:'🍰', name:'디저트 무료',      desc:'티라미수 1개 무료',         color:'#FF8A65', prob:.10 },
+  { emoji:'🎁', name:'5,000원 할인',     desc:'전 메뉴 5,000원 할인',     color:'#F48FB1', prob:.05 },
+];
+
+// ══════════════════════════════════════
+//  PAGE NAVIGATION
+// ══════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='roulette') initRoulette();
+}
+function goWallet() {
+  prevPage = document.querySelector('.page.active').id.replace('page-','');
+  showPage('wallet');
+  renderWallet();
+}
+function goBack() { showPage(prevPage||'home'); }
+
+// ══════════════════════════════════════
+//  PARTY
+// ══════════════════════════════════════
+function selectParty(type, el) {
+  party = type;
+  document.querySelectorAll('.p-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  const btn = document.getElementById('startBtn');
+  btn.disabled = false; btn.style.opacity='1';
+}
+
+// ══════════════════════════════════════
+//  GAME
+// ══════════════════════════════════════
+function startGame() {
+  if(!party) return;
+  curQ=0; score=0; answers=new Array(TOTAL_Q).fill(null);
+  showPage('game'); renderQ();
+}
+
+function renderQ() {
+  const qs = Qs[party];
+  const q  = qs[curQ];
+
+  document.getElementById('gProgTxt').textContent = `${curQ+1} / ${TOTAL_Q}`;
+  document.getElementById('progBar').style.width = `${(curQ/TOTAL_Q)*100}%`;
+  const pct = Math.round((score/(TOTAL_Q*20))*100);
+  document.getElementById('gaugeFill').style.width = Math.min(pct,100)+'%';
+  document.getElementById('gaugePct').textContent  = pct+'%';
+  document.getElementById('gScoreTxt').textContent = score+'점';
+
+  const badge = document.getElementById('qTypeBadge');
+  if(q.ice){ badge.textContent='❄️ 아이스브레이킹'; badge.className='q-type-badge ice'; }
+  else      { badge.textContent='🍽️ 메뉴 취향';     badge.className='q-type-badge'; }
+
+  document.getElementById('qNum').textContent  = 'QUESTION '+String(curQ+1).padStart(2,'0');
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('choiceA').textContent = q.a;
+  document.getElementById('choiceB').textContent = q.b;
+
+  // restore selection
+  const a=document.getElementById('choiceA'), b=document.getElementById('choiceB');
+  a.className='c-btn'; b.className='c-btn';
+  if(answers[curQ]==='A') a.className='c-btn sel-a';
+  if(answers[curQ]==='B') b.className='c-btn sel-b';
+
+  // next btn
+  const nxt=document.getElementById('nextBtn');
+  nxt.disabled=!answers[curQ];
+  nxt.textContent=curQ===TOTAL_Q-1?'결과 보기 🎉':'다음 →';
+
+  // back btn
+  const bk=document.getElementById('gBackBtn');
+  bk.classList.toggle('dim', curQ===0);
+
+  // card anim
+  const card=document.getElementById('gCard');
+  card.style.animation='none'; card.offsetHeight; card.style.animation='fadeUp .3s ease';
+}
+
+function pickChoice(c) {
+  const wasEmpty = answers[curQ]===null;
+  answers[curQ]=c;
+  if(wasEmpty) score+=20;
+
+  document.getElementById('choiceA').className='c-btn'+(c==='A'?' sel-a':'');
+  document.getElementById('choiceB').className='c-btn'+(c==='B'?' sel-b':'');
+
+  const nxt=document.getElementById('nextBtn');
+  nxt.disabled=false;
+  nxt.textContent=curQ===TOTAL_Q-1?'결과 보기 🎉':'다음 →';
+
+  const pct=Math.round((score/(TOTAL_Q*20))*100);
+  document.getElementById('gaugeFill').style.width=Math.min(pct,100)+'%';
+  document.getElementById('gaugePct').textContent=pct+'%';
+  document.getElementById('gScoreTxt').textContent=score+'점';
+}
+
+function prevQ() {
+  if(curQ>0){ curQ--; renderQ(); }
+}
+function nextQ() {
+  if(!answers[curQ]) return;
+  if(curQ===TOTAL_Q-1){ buildResults(); return; }
+  curQ++; renderQ();
+}
+
+// swipe
+let swipeX=0;
+document.addEventListener('touchstart',e=>{ swipeX=e.touches[0].clientX; },{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!document.getElementById('page-game').classList.contains('active')) return;
+  const dx=swipeX-e.changedTouches[0].clientX;
+  if(Math.abs(dx)>70){
+    if(dx>0&&answers[curQ]) nextQ();
+    else if(dx<0) prevQ();
+  }
+},{passive:true});
+
+// ══════════════════════════════════════
+//  RESULTS
+// ══════════════════════════════════════
+function buildResults() {
+  showPage('results');
+  const qs=Qs[party];
+  const tags={cream:0,pasta:0,wine:0,salad:0};
+  answers.forEach((ans,i)=>{
+    const q=qs[i]; if(ans!=='A') return;
+    if(q.tag==='cream') tags.cream++;
+    if(q.tag==='pasta') tags.pasta++;
+    if(q.tag==='wine')  tags.wine++;
+    if(q.tag==='salad') tags.salad++;
+  });
+
+  // MBTI
+  const mbti=MBTI_TYPES.find(m=>m.cond(tags))||MBTI_TYPES[3];
+  document.getElementById('mbtiEmoji').textContent=mbti.emoji;
+  document.getElementById('mbtiType').textContent=mbti.type;
+  document.getElementById('mbtiName').textContent=mbti.name;
+  document.getElementById('mbtiDesc').textContent=mbti.desc;
+  // share modal sync
+  document.getElementById('sMbtiEmoji').textContent=mbti.emoji;
+  document.getElementById('sMbtiType').textContent=mbti.type;
+  document.getElementById('sMbtiName').textContent=mbti.name;
+  document.getElementById('sMbtiDesc').textContent=mbti.desc;
+
+  // answers list
+  const list=document.getElementById('ansList'); list.innerHTML='';
+  answers.forEach((ans,i)=>{
+    const q=qs[i], chosen=(ans==='A'?q.a:q.b).replace(/\n/g,' ');
+    const div=document.createElement('div'); div.className='ans-item';
+    div.innerHTML=`<div class="ans-num">${i+1}</div><div class="ans-txt">${chosen}</div>`;
+    list.appendChild(div);
+  });
+
+  // menu recommendation
+  const set=SETS.find(s=>s.cond(tags))||SETS[2];
+  document.getElementById('recName').textContent=set.name;
+  document.getElementById('recItems').innerHTML=set.items.replace(/\n/g,'<br>');
+  document.getElementById('recPrice').textContent=set.price;
+  const upEl=document.getElementById('recUpgrade');
+  upEl.textContent=set.upgrade; upEl.style.display=set.upgrade?'':'none';
+}
+
+// ══════════════════════════════════════
+//  ROULETTE
+// ══════════════════════════════════════
+function initRoulette() {
+  drawWheel(rouAngle);
+  const btn=document.getElementById('spinBtn');
+  if(spun){
+    btn.disabled=true; btn.textContent='✅ 이미 룰렛을 돌렸어요';
+    document.getElementById('postBtns').style.display='flex';
+  } else {
+    btn.disabled=false; btn.textContent='✨ 룰렛 돌리기';
+    document.getElementById('cpnResult').classList.remove('show');
+    document.getElementById('postBtns').style.display='none';
+  }
+}
+
+function drawWheel(angle) {
+  const canvas=document.getElementById('rouCanvas');
+  const ctx=canvas.getContext('2d');
+  const cx=150, cy=150, r=147;
+  ctx.clearRect(0,0,300,300);
+  const n=REWARDS.length, arc=(Math.PI*2)/n;
+  REWARDS.forEach((rw,i)=>{
+    const s=angle+i*arc, e=s+arc;
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,s,e); ctx.closePath();
+    ctx.fillStyle=rw.color; ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.18)'; ctx.lineWidth=2; ctx.stroke();
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(s+arc/2);
+    ctx.textBaseline='middle'; ctx.textAlign='center';
+    const lx = r*0.62;
+    ctx.font='16px serif';
+    ctx.fillText(rw.emoji, lx, -9);
+    ctx.font='bold 8.5px Apple SD Gothic Neo,sans-serif';
+    ctx.fillStyle='rgba(0,0,0,.85)';
+    ctx.fillText(rw.name, lx, 9, 82);
+    ctx.restore();
+  });
+  // center
+  ctx.beginPath(); ctx.arc(cx,cy,22,0,Math.PI*2);
+  ctx.fillStyle='#0D0D18'; ctx.fill();
+  ctx.strokeStyle='rgba(255,244,79,.6)'; ctx.lineWidth=3; ctx.stroke();
+  ctx.fillStyle='#FFF44F'; ctx.font='bold 12px sans-serif';
+  ctx.textAlign='center'; ctx.fillText('GO!',cx,cy+4);
+}
+
+function doSpin() {
+  if(rouAnim||spun) return;
+  rouAnim=true;
+  const btn=document.getElementById('spinBtn');
+  btn.disabled=true; btn.textContent='🎰 돌리는 중...';
+
+  // pick winner
+  let rand=Math.random(), cum=0, winner=0;
+  for(let i=0;i<REWARDS.length;i++){ cum+=REWARDS[i].prob; if(rand<=cum){winner=i;break;} }
+
+  const n=REWARDS.length, arc=(Math.PI*2)/n;
+  // pointer at top = -π/2; sector center = rouAngle + winner*arc + arc/2
+  // we want: rouAngle_final + winner*arc + arc/2 = -π/2 + 2kπ
+  const spins=5+Math.floor(Math.random()*4);
+  const targetBase = -Math.PI/2 - winner*arc - arc/2;
+  const totalRot = spins*(Math.PI*2) + ((targetBase - rouAngle) % (Math.PI*2) + Math.PI*2) % (Math.PI*2);
+
+  const start=rouAngle, end=start+totalRot, dur=4500, t0=performance.now();
+  (function frame(now){
+    const p=Math.min((now-t0)/dur,1);
+    const e=1-Math.pow(1-p,4);
+    rouAngle=start+totalRot*e;
+    drawWheel(rouAngle);
+    if(p<1){ requestAnimationFrame(frame); }
+    else { rouAnim=false; spun=true; revealCoupon(winner); }
+  })(performance.now());
+}
+
+function revealCoupon(idx) {
+  const rw=REWARDS[idx];
+  document.getElementById('cpnEmoji').textContent=rw.emoji;
+  document.getElementById('cpnName').textContent=rw.name;
+  document.getElementById('cpnDesc').textContent=rw.desc+' — 사장님께 이 화면을 보여주세요!';
+
+  const bnum='8809'+Math.floor(Math.random()*1e9).toString().padStart(9,'0');
+  document.getElementById('bcNum').textContent=bnum;
+  const lines=document.getElementById('bcLines'); lines.innerHTML='';
+  for(let i=0;i<58;i++){
+    const d=document.createElement('div'); d.className='b-line';
+    const w=Math.random()>.65?3:Math.random()>.5?2:1;
+    d.style.width=w+'px'; lines.appendChild(d);
+  }
+
+  const today=new Date();
+  const exp=`${today.getMonth()+1}월 ${today.getDate()}일 영업 종료까지`;
+  document.getElementById('cpnExp').textContent='유효기간: '+exp;
+  document.getElementById('cpnResult').classList.add('show');
+
+  coupons.push({...rw, bnum, exp, date:today.toLocaleDateString('ko-KR')});
+  document.getElementById('wBadge').textContent=coupons.length;
+  renderWallet();
+
+  document.getElementById('postBtns').style.display='flex';
+  document.getElementById('spinBtn').textContent='✅ 이미 룰렛을 돌렸어요';
+  showToast('🎉 '+rw.name+' 당첨!');
+}
+
+// ══════════════════════════════════════
+//  WALLET
+// ══════════════════════════════════════
+function renderWallet() {
+  const el=document.getElementById('walletList');
+  if(coupons.length===0){
+    el.innerHTML=`<div class="w-empty">
+      <div class="w-empty-ico">🎫</div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:6px;">쿠폰이 없어요</div>
+      <div style="font-size:14px;">밸런스 게임 완료 후 룰렛을 돌려보세요!</div>
+    </div>`; return;
+  }
+  el.innerHTML='';
+  coupons.forEach(c=>{
+    let lines='';
+    for(let i=0;i<58;i++){
+      const w=Math.random()>.65?3:Math.random()>.5?2:1;
+      lines+=`<div class="b-line" style="width:${w}px;"></div>`;
+    }
+    const div=document.createElement('div'); div.className='w-cpn-card';
+    div.innerHTML=`
+      <div class="w-cpn-top">
+        <div class="w-cpn-name">${c.emoji} ${c.name}</div>
+        <div class="w-cpn-badge">사용가능</div>
+      </div>
+      <div class="w-cpn-desc">${c.desc}</div>
+      <div class="w-barcode">
+        <div class="barcode-lines">${lines}</div>
+        <div class="barcode-num">${c.bnum}</div>
+      </div>
+      <div class="w-cpn-exp">유효기간: ${c.exp} · 획득: ${c.date}</div>`;
+    el.appendChild(div);
+  });
+}
+
+// ══════════════════════════════════════
+//  MENU FILTER
+// ══════════════════════════════════════
+function filterMenu(type, btn) {
+  document.querySelectorAll('.m-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  const secs=['set','starter','pasta','main','drink'];
+  secs.forEach(s=>{
+    const el=document.getElementById('ms-'+s);
+    if(el) el.style.display=(type==='all'||type===s)?'block':'none';
+  });
+}
+
+// ══════════════════════════════════════
+//  SHARE
+// ══════════════════════════════════════
+function openShare() { document.getElementById('shareModal').classList.add('open'); }
+function closeShare(e) {
+  if(!e||e.target===document.getElementById('shareModal'))
+    document.getElementById('shareModal').classList.remove('open');
+}
+function copyLink() {
+  navigator.clipboard.writeText('https://eagerting.vercel.app').then(()=>{
+    showToast('🔗 링크가 복사되었어요!'); closeShare();
+  }).catch(()=>{ showToast('🔗 eagerting.vercel.app'); closeShare(); });
+}
+function toastShare(p){ showToast(`📤 ${p} 공유 준비 중...`); closeShare(); }
+
+// ══════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ══════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════
+renderWallet();
+</script>
+</body>
+</html>
